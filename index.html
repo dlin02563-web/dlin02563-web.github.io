@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#070d0b" />
+<meta name="description" content="张起灵的个人主页。一座私人观测站：AI 生图、音乐、表情包、世界风景短视频，和几台一直开着的小服务器。" />
+<link rel="icon" href="data:," />
+<title>张起灵 · lindong</title>
+<script>
+  /* Opening sequence: plays on load unless the system asks for reduced motion. */
+  (function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("booting");}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#070d0b;
+    --bg-2:#0a120e;
+    --panel:rgba(190,220,200,.03);
+    --ink:#e9e6da;
+    --ink-dim:#a9aca0;
+    --ink-faint:#6f7468;
+    --mint:#a8c8b4;
+    --amber:#c9a35f;
+    --line:rgba(233,230,218,.14);
+    --line-soft:rgba(233,230,218,.08);
+    --serif:"Playfair Display","Noto Serif SC",serif;
+    --serif-cn:"Noto Serif SC","Playfair Display",serif;
+    --sans:"Noto Sans SC",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html.motion-off{scroll-behavior:auto}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-weight:300;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  ::selection{background:var(--amber);color:#0a0f0c}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2.25rem}
+  .shell{max-width:1440px;margin:0 auto;padding:0 clamp(20px,5vw,72px)}
+
+  /* ---------- background world ---------- */
+  #world{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--amber);z-index:60}
+
+  /* ---------- header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft)}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
+  .brand{display:flex;align-items:center;gap:10px;min-height:44px}
+  .brand svg{width:26px;height:26px;color:var(--mint);flex:none}
+  .brand-name{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.01em;line-height:1}
+  .brand-name i{font-style:normal;color:var(--amber)}
+  nav.main{display:flex;gap:clamp(18px,3.4vw,46px)}
+  nav.main a{font-size:14px;color:var(--ink-dim);padding:10px 2px;position:relative;min-height:44px;display:flex;align-items:center;gap:5px}
+  nav.main a small{font-family:var(--mono);font-size:9px;color:var(--amber);transform:translateY(-7px)}
+  nav.main a:hover{color:var(--ink)}
+  nav.main a.active{color:var(--ink)}
+  nav.main a.active::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--ink)}
+  .header-tools{display:flex;align-items:center;gap:18px}
+  .motion-btn{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-dim);padding:8px 4px}
+  .motion-btn svg{width:19px;height:19px}
+  .motion-btn:hover{color:var(--ink)}
+  .edition{font-family:var(--mono);font-size:9.5px;line-height:1.55;letter-spacing:.14em;color:var(--ink-dim);
+    border-left:1px solid var(--line);padding-left:18px}
+  .menu-btn{display:none;width:44px;height:44px;position:relative}
+  .menu-btn span{position:absolute;left:11px;right:11px;height:1.5px;background:var(--ink);transition:.25s}
+  .menu-btn span:first-child{top:18px}.menu-btn span:last-child{top:26px}
+  .menu-btn[aria-expanded="true"] span:first-child{top:22px;transform:rotate(45deg)}
+  .menu-btn[aria-expanded="true"] span:last-child{top:22px;transform:rotate(-45deg)}
+
+  main{position:relative;z-index:2}
+
+  /* ---------- shared ---------- */
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--amber);text-transform:uppercase}
+  .display{font-family:var(--serif);font-weight:500;line-height:1.04;letter-spacing:-.01em}
+  .display em{font-style:italic;color:var(--mint);font-weight:500}
+  .cn{font-family:var(--serif-cn)}
+  section{padding:clamp(70px,9vw,130px) 0 0}
+  .sec-head{border-top:1px solid var(--line);padding-top:22px;margin-bottom:clamp(28px,4vw,54px)}
+  .sec-head .display{font-size:clamp(42px,6.2vw,84px);margin:16px 0 0}
+  .sec-sub{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:18px}
+  .sec-sub p{margin:0;color:var(--ink-dim);font-size:14.5px;letter-spacing:.06em}
+  .all-link{font-size:13.5px;color:var(--ink);border-bottom:1px solid var(--line);padding:10px 0;display:inline-flex;gap:10px;align-items:center;min-height:44px}
+  .all-link:hover{border-color:var(--amber);color:var(--amber)}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  html.motion-off .reveal,html.no-anim .reveal{opacity:1;transform:none;transition:none}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:130px 0 0;position:relative}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+  .hero-name{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--ink-dim);text-transform:uppercase;line-height:2}
+  .hero-name b{color:var(--ink);font-weight:500}
+  .hero-clock{text-align:right;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-dim);line-height:2;text-transform:uppercase}
+  .hero-clock b{color:var(--mint);font-weight:500;font-size:13px}
+  .hero h1{font-size:clamp(52px,9.2vw,138px);margin:clamp(26px,4.5vh,54px) 0 0}
+  .hero h1 .row{display:block}
+  .hero-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;
+    margin-top:clamp(26px,4.5vh,50px)}
+  .hero-intro p{max-width:520px;margin:0;font-size:15.5px;line-height:2;color:var(--ink-dim);letter-spacing:.03em}
+  .hero-intro p b{color:var(--ink);font-weight:400}
+  .hero-days{text-align:right}
+  .hero-days .num{font-family:var(--serif);font-size:clamp(40px,4.6vw,64px);line-height:1;color:var(--ink)}
+  .hero-days .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--ink-faint);margin-top:8px;text-transform:uppercase}
+  .hero-meta{margin-top:clamp(34px,6vh,64px);border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .hero-meta div{padding:18px 18px 22px 0;border-right:1px solid var(--line-soft)}
+  .hero-meta div:last-child{border-right:0}
+  .hero-meta .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--amber);text-transform:uppercase}
+  .hero-meta .v{margin-top:9px;font-size:13.5px;color:var(--ink-dim);letter-spacing:.04em;line-height:1.7}
+
+  /* ---------- notes / transmissions ---------- */
+  .note-row{display:grid;grid-template-columns:150px 1fr 300px 40px;gap:clamp(16px,3vw,44px);
+    align-items:center;padding:30px 14px;border-top:1px solid var(--line-soft);position:relative;transition:background .3s}
+  .note-row:last-of-type{border-bottom:1px solid var(--line-soft)}
+  .note-row:hover{background:var(--panel)}
+  .note-row:hover .note-title{color:#fff}
+  .note-row:hover .arrow{color:var(--amber);transform:translate(3px,-3px)}
+  .note-date{font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);letter-spacing:.08em;display:flex;gap:12px;align-items:baseline}
+  .note-date b{color:var(--amber);font-weight:500}
+  .note-title{font-family:var(--serif-cn);font-size:clamp(19px,2vw,25px);font-weight:500;line-height:1.5;transition:color .3s}
+  .note-meta{margin-top:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase}
+  .note-excerpt{font-size:13px;line-height:1.85;color:var(--ink-dim)}
+  .arrow{font-size:19px;color:var(--ink-dim);transition:.3s;justify-self:end}
+
+  /* ---------- stations ---------- */
+  .stations{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft)}
+  .station{background:var(--bg-2);padding:30px 26px 26px;display:flex;flex-direction:column;gap:0;min-height:250px;transition:background .3s;position:relative}
+  .station:hover{background:#0e1812}
+  .station:hover .st-arrow{color:var(--amber);transform:translate(3px,-3px)}
+  .station.wide{grid-column:span 3}
+  .station.narrow{grid-column:span 2}
+  .st-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .st-idx{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--amber);text-transform:uppercase}
+  .st-arrow{font-size:18px;color:var(--ink-dim);transition:.3s}
+  .st-name{font-family:var(--serif-cn);font-size:clamp(24px,2.4vw,32px);font-weight:600;margin:20px 0 4px}
+  .st-en{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--mint)}
+  .st-desc{font-size:13.5px;line-height:1.9;color:var(--ink-dim);margin:14px 0 0}
+  .st-foot{margin-top:auto;padding-top:22px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-faint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .st-foot .dot{color:#7fc98f}
+  .station svg.diagram{width:100%;height:86px;margin-top:20px;color:var(--mint);opacity:.75}
+
+  /* ---------- orbit cards ---------- */
+  .orbit-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px)}
+  .orbit-card{border-top:1px solid var(--line);padding-top:26px}
+  .orbit-card.offset{margin-top:clamp(30px,6vw,90px)}
+  .orbit-card svg.diagram{width:100%;height:190px;color:var(--mint);opacity:.8}
+  .orbit-card .st-idx{display:block;margin-top:22px}
+  .orbit-card h3{font-family:var(--serif);font-weight:500;font-size:clamp(28px,3vw,40px);margin:14px 0 0}
+  .orbit-card h3 .cn{font-size:.82em}
+  .orbit-card p{color:var(--ink-dim);font-size:14px;line-height:1.95;margin:14px 0 0;max-width:44ch}
+  .tags{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-faint);margin-top:18px}
+  .tags span+span::before{content:"/";margin:0 10px;color:var(--line)}
+
+  /* ---------- observer ---------- */
+  .observer{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,6vw,110px)}
+  .observer .display{font-size:clamp(40px,5vw,68px)}
+  .observer .lead{color:var(--ink-dim);font-size:14.5px;line-height:2;margin:26px 0 0;max-width:38ch}
+  .obs-list{border-top:1px solid var(--line)}
+  .obs-row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+    padding:24px 2px;border-bottom:1px solid var(--line-soft)}
+  .obs-row .t{font-family:var(--serif);font-size:clamp(21px,2.2vw,28px);font-weight:500}
+  .obs-row .t .cn{font-size:.8em}
+  .obs-row .d{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-faint);text-align:right}
+  .stamp-row{display:flex;gap:16px;align-items:center;margin-top:30px}
+  .stamp{border:1.5px solid #b4563f;color:#d08068;font-family:var(--serif-cn);font-weight:600;
+    width:46px;height:56px;display:grid;place-items:center;font-size:17px;line-height:1.25;text-align:center;
+    transform:rotate(-5deg);border-radius:3px;flex:none;padding:4px}
+  .stamp-row .s-txt{font-size:12.5px;line-height:1.9;color:var(--ink-dim)}
+  .stamp-row .s-txt .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:#d08068;text-transform:uppercase;display:block}
+
+  /* ---------- marquee ---------- */
+  .marquee{margin-top:clamp(80px,10vw,150px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    overflow:hidden;padding:26px 0;position:relative;z-index:2}
+  .marquee-track{display:flex;gap:56px;width:max-content;animation:scrollX 36s linear infinite}
+  html.motion-off .marquee-track{animation:none}
+  .marquee span{font-family:var(--serif);font-size:clamp(26px,3.4vw,44px);color:rgba(233,230,218,.34);white-space:nowrap}
+  .marquee b{color:var(--amber);font-weight:400;font-size:.7em;align-self:center}
+  @keyframes scrollX{to{transform:translateX(-50%)}}
+
+  /* ---------- footer ---------- */
+  footer{position:relative;z-index:2;padding:clamp(70px,9vw,120px) 0 34px}
+  .foot-cta .display{font-size:clamp(48px,7.5vw,104px)}
+  .foot-cta .display a:hover em{color:var(--amber)}
+  .foot-cta .arrow-big{font-size:.55em;vertical-align:top;color:var(--ink-dim)}
+  .foot-mid{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:30px}
+  .foot-mid p{margin:0;color:var(--ink-dim);font-size:14px;letter-spacing:.05em}
+  .foot-links{display:flex;gap:clamp(18px,3vw,38px);flex-wrap:wrap}
+  .foot-links a{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim);
+    padding:12px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+  .foot-links a:hover{color:var(--amber)}
+  .foot-bar{border-top:1px solid var(--line);margin-top:clamp(40px,5vw,64px);padding-top:22px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase}
+  .foot-bar .mid{color:var(--amber)}
+  #backTop{position:fixed;right:22px;bottom:22px;z-index:55;width:46px;height:46px;
+    border:1px solid var(--line);background:rgba(10,18,14,.85);color:var(--ink);
+    display:grid;place-items:center;font-size:17px;opacity:.55;transition:.3s}
+  #backTop.show{opacity:1}
+  #backTop:hover{border-color:var(--amber);color:var(--amber)}
+
+  /* ---------- opening sequence (boot) ---------- */
+  /* Until the boot script has built the overlay, cover the page so nothing flashes. */
+  html.booting{overflow:hidden}
+  html.booting body::before{content:"";position:fixed;inset:0;z-index:99;background:#04070a}
+  .boot{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;color:var(--ink);
+    background:radial-gradient(ellipse 74% 74% at 50% 46%,#0c1712,#070d0b);
+    -webkit-user-select:none;user-select:none;contain:strict}
+  .boot-stars{position:absolute;inset:0;width:100%;height:100%}
+  .boot-content{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+  /* 1 · ignition */
+  .boot-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#fff;
+    box-shadow:0 0 18px 4px rgba(233,230,218,.8),0 0 60px 14px rgba(168,200,180,.35);opacity:0}
+  .boot-ignite{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
+    background:linear-gradient(90deg,transparent,var(--ink) 12%,#fff 50%,var(--ink) 88%,transparent);
+    box-shadow:0 0 16px rgba(168,200,180,.7);transform:scaleX(0);opacity:0}
+  /* 2 · aperture: two shutters that part like a dome slit */
+  .boot-shutter{position:absolute;left:0;right:0;height:50%;background:#04070a;will-change:transform}
+  .boot-shutter-top{top:0}
+  .boot-shutter-bottom{bottom:0}
+  .boot-shutter::after{content:"";position:absolute;left:0;right:0;height:1px;background:var(--ink);
+    box-shadow:0 0 22px 2px rgba(168,200,180,.75);opacity:var(--edge,0)}
+  .boot-shutter-top::after{bottom:0}
+  .boot-shutter-bottom::after{top:0}
+  /* 3–4 · the solid star and its gyroscope are drawn on a canvas */
+  .boot-solid{position:absolute;inset:0;width:100%;height:100%}
+  .boot-spike{position:absolute;display:block;opacity:0}
+  .boot-spike-x{left:0;right:0;top:50%;height:1px;
+    background:linear-gradient(90deg,transparent,var(--ink) 30%,var(--ink) 70%,transparent);transform:scaleX(0)}
+  .boot-spike-y{top:0;bottom:0;left:50%;width:1px;
+    background:linear-gradient(180deg,transparent,var(--ink) 30%,var(--ink) 70%,transparent);transform:scaleY(0)}
+  .boot-shock{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);
+    border:2px solid var(--ink);border-radius:50%;opacity:0;pointer-events:none}
+  /* 5 · the name: a slab with real thickness, seen in perspective */
+  .boot-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);perspective:1500px;visibility:hidden;pointer-events:none}
+  .boot-plate{display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d;will-change:transform}
+  .boot-word{position:relative;width:min(84vw,900px);aspect-ratio:416/100;transform-style:preserve-3d;--slice:clamp(3px,.42vw,6px)}
+  .boot-wordmark{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;transform:translateZ(calc(var(--layer) * var(--slice) * -1))}
+  .boot-bar{margin-top:clamp(20px,3.4vw,46px);padding:.16em .62em .2em;background:var(--ink);color:#0a120e;
+    font:italic 400 clamp(20px,3.4vw,48px)/1.1 var(--serif);letter-spacing:-.01em;white-space:nowrap;clip-path:inset(0 100% 0 0)}
+  .boot-zh{margin-top:clamp(18px,2.2vw,30px);padding-left:.5em;
+    font:400 clamp(13px,1.5vw,19px)/1.6 var(--serif-cn);letter-spacing:.9em;color:var(--mint);white-space:nowrap;opacity:0}
+  .boot-skip{position:absolute;right:40px;bottom:34px;font:11px/1 var(--mono);letter-spacing:.3em;color:var(--ink);opacity:0}
+  .boot-skip b{font-weight:400;letter-spacing:0}
+  @media (max-width:760px){
+    .boot-word{width:88vw}
+    .boot-skip{right:22px;bottom:24px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .boot{display:none}
+    html.booting body::before{display:none}
+    html.booting{overflow:auto}
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1020px){
+    .note-row{grid-template-columns:110px 1fr 34px}
+    .note-excerpt{display:none}
+    .stations .station.wide,.stations .station.narrow{grid-column:span 3}
+    .hero-meta{grid-template-columns:1fr 1fr}
+    .hero-meta div:nth-child(2){border-right:0}
+    .hero-meta div{border-bottom:1px solid var(--line-soft)}
+  }
+  @media (max-width:760px){
+    nav.main{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;gap:0;
+      background:var(--bg-2);border-bottom:1px solid var(--line);padding:10px clamp(20px,5vw,72px) 18px}
+    nav.main.open{display:flex}
+    nav.main a{padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:15px}
+    nav.main a.active::after{display:none}
+    .menu-btn{display:block}
+    .edition{display:none}
+    .orbit-grid,.observer{grid-template-columns:1fr}
+    .orbit-card.offset{margin-top:0}
+    .note-row{grid-template-columns:1fr 30px;padding:24px 4px}
+    .note-date{grid-column:1/-1}
+    .hero-days{text-align:left}
+    .hero-clock{text-align:left}
+    .stations .station.wide,.stations .station.narrow{grid-column:span 6}
+    .station{min-height:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .marquee-track{animation:none}
+    .reveal{opacity:1;transform:none;transition:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<header>
+  <div class="shell header-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2c0 10-4 14-14 14 10 0 14 4 14 14 0-10 4-14 14-14C20 16 16 12 16 2Z" stroke="currentColor" stroke-width="1.1"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>
+      <span class="brand-name">lindong<i>.</i></span>
+    </a>
+    <nav class="main" id="mainNav" aria-label="主要导航">
+      <a href="#top" class="active"><small>00</small>首页</a>
+      <a href="#notes"><small>01</small>近况</a>
+      <a href="#stations"><small>02</small>站点</a>
+      <a href="#orbit"><small>03</small>在做的事</a>
+      <a href="#about"><small>04</small>关于</a>
+      <a href="#contact"><small>05</small>联系</a>
+    </nav>
+    <div class="header-tools">
+      <button class="motion-btn" id="motionBtn" aria-pressed="false" aria-label="暂停动效">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-40 12 12)"/></svg>
+        <span id="motionLabel">MOTION ON</span>
+      </button>
+      <span class="edition">PERSONAL<br />OBSERVATORY</span>
+      <button class="menu-btn" id="menuBtn" aria-controls="mainNav" aria-expanded="false" aria-label="打开导航菜单"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <div class="shell">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-name"><b>张起灵</b> · ZHANG QILING<br />LINDONGAI.CN — 个人主页</div>
+        <div class="hero-clock">LOCAL TIME · <b id="clock">--:--:--</b><br />ASIA / SHANGHAI</div>
+      </div>
+
+      <h1 class="display">
+        <span class="row">Stay curious,</span>
+        <span class="row"><em>keep making.</em></span>
+      </h1>
+
+      <div class="hero-intro">
+        <p>这里是<b>张起灵</b>的私人观测站。平时折腾 <b>AI 生图、音乐、表情包</b>和几台一直开着的小服务器，也每天往 YouTube 上发一条世界风景。东西都摆在下面，自己随便逛。</p>
+        <div class="hero-days">
+          <div class="num" id="daysNum">—</div>
+          <div class="lbl">Days with Yukimi · 自 2024.05.20</div>
+        </div>
+      </div>
+
+      <div class="hero-meta">
+        <div><div class="k">Stations</div><div class="v">吉隆坡 · 杭州 · 上海<br />三地小机器轮流值班</div></div>
+        <div><div class="k">Now playing</div><div class="v">Global Scenic Wonders<br />每天 08:00 一条风景 Shorts</div></div>
+        <div><div class="k">Toolbox</div><div class="v">Node.js · Caddy · Docker<br />GPT-Image · Agnes</div></div>
+        <div><div class="k">Entrance</div><div class="v">五个站点入口都在下面<br />有事页脚留信号 ↓</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 01 NOTES ============ -->
+  <section id="notes">
+    <div class="shell">
+      <div class="sec-head reveal">
+        <span class="eyebrow">01 / Transmissions</span>
+        <h2 class="display">Notes from <em>here.</em></h2>
+        <div class="sec-sub">
+          <p>最近写下的 · 一些折腾留下的回声</p>
+          <a class="all-link" href="#stations">全部站点 / All stations <span>↗</span></a>
+        </div>
+      </div>
+
+      <a class="note-row reveal" href="https://music.lindongai.cn/" target="_blank" rel="noopener">
+        <div class="note-date"><b>01</b><span>12.01 / 2026</span></div>
+        <div>
+          <div class="note-title">音乐页有了自己的域名：music.lindongai.cn</div>
+          <div class="note-meta">站点日志 · MUSIC</div>
+        </div>
+        <div class="note-excerpt">QQ 音乐、网易云、酷狗三个音源随便切，能搜能下。证书折腾了一轮，最后还是签下来了。</div>
+        <span class="arrow">↗</span>
+      </a>
+
+      <a class="note-row reveal" href="https://img.lindongai.cn/" target="_blank" rel="noopener">
+        <div class="note-date"><b>02</b><span>11.29 / 2026</span></div>
+        <div>
+          <div class="note-title">生图站搬新家：img.lindongai.cn 上线，接上号池中转</div>
+          <div class="note-meta">站点日志 · AI IMAGE</div>
+        </div>
+        <div class="note-excerpt">换上自己的域名，套了 ESA 加速；又接了号池作国内中转，出图明显稳了。默认模型「张起灵原生 GPT」。</div>
+        <span class="arrow">↗</span>
+      </a>
+
+      <a class="note-row reveal" href="https://emoji.lindongai.cn/" target="_blank" rel="noopener">
+        <div class="note-date"><b>03</b><span>11.24 / 2026</span></div>
+        <div>
+          <div class="note-title">表情包站「张起灵 Ai」上线：聊天定角色，批量出贴纸</div>
+          <div class="note-meta">站点日志 · STICKERS</div>
+        </div>
+        <div class="note-excerpt">先聊出角色设定，再批量生成静态贴纸、做 GIF、一键打包 zip。做表情包这件事，算是被我自动化了。</div>
+        <span class="arrow">↗</span>
+      </a>
+
+      <a class="note-row reveal" href="https://www.youtube.com/channel/UCky1jxUK2yP9fD4Qn7F9Tig" target="_blank" rel="noopener">
+        <div class="note-date"><b>04</b><span>每日 / 08:00</span></div>
+        <div>
+          <div class="note-title">环球美景：每天早上八点，一条世界风景 Shorts</div>
+          <div class="note-meta">频道 · GLOBAL SCENIC WONDERS</div>
+        </div>
+        <div class="note-excerpt">15–25 秒，竖屏，配乐和中英双语文案。值得多看的景，就多留几秒。</div>
+        <span class="arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ 02 STATIONS ============ -->
+  <section id="stations">
+    <div class="shell">
+      <div class="sec-head reveal">
+        <span class="eyebrow">02 / Stations</span>
+        <h2 class="display">All my <em>stations.</em></h2>
+        <div class="sec-sub">
+          <p>散落在几台服务器上的小站 · 点开就能用</p>
+        </div>
+      </div>
+
+      <div class="stations reveal">
+        <a class="station wide" href="https://img.lindongai.cn/" target="_blank" rel="noopener">
+          <div class="st-top"><span class="st-idx">01 / AI Image Studio</span><span class="st-arrow">↗</span></div>
+          <div class="st-name">生图站</div>
+          <div class="st-en">Draw something into being.</div>
+          <p class="st-desc">主力生图站：多个 GPT-Image 模型、参考图、尺寸与质量参数，异步生成不卡页面。口令进门，图存三天。</p>
+          <svg class="diagram" viewBox="0 0 300 86" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+            <rect x="70" y="10" width="120" height="66" opacity=".25"/><rect x="88" y="16" width="120" height="66" opacity=".45"/>
+            <rect x="106" y="22" width="120" height="66" opacity=".7"/><circle cx="252" cy="30" r="3" fill="currentColor" stroke="none"/>
+            <line x1="10" y1="66" x2="60" y2="66" opacity=".5"/><circle cx="64" cy="66" r="2.5" fill="#c9a35f" stroke="none"/>
+            <line x1="226" y1="30" x2="292" y2="30" opacity=".5"/>
+          </svg>
+          <div class="st-foot"><span>IMG.LINDONGAI.CN</span><span>进入站点 →</span></div>
+        </a>
+
+        <a class="station wide" href="https://music.lindongai.cn/" target="_blank" rel="noopener">
+          <div class="st-top"><span class="st-idx">02 / A Small Listening Room</span><span class="st-arrow">↗</span></div>
+          <div class="st-name">音乐页</div>
+          <div class="st-en">The art of listening.</div>
+          <p class="st-desc">一个人的听歌房：QQ 音乐、网易云、酷狗三家音源，搜歌、播放、下载都在一页里。</p>
+          <svg class="diagram" viewBox="0 0 300 86" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+            <g stroke-linecap="round">
+              <line x1="30" y1="38" x2="30" y2="48"/><line x1="46" y1="30" x2="46" y2="56"/><line x1="62" y1="22" x2="62" y2="64"/>
+              <line x1="78" y1="14" x2="78" y2="72"/><line x1="94" y1="24" x2="94" y2="62"/><line x1="110" y1="32" x2="110" y2="54"/>
+              <line x1="126" y1="18" x2="126" y2="68"/><line x1="142" y1="28" x2="142" y2="58"/><line x1="158" y1="36" x2="158" y2="50"/>
+              <line x1="174" y1="26" x2="174" y2="60"/><line x1="190" y1="34" x2="190" y2="52"/><line x1="206" y1="40" x2="206" y2="46"/>
+              <line x1="222" y1="30" x2="222" y2="56"/><line x1="238" y1="38" x2="238" y2="48"/><line x1="254" y1="42" x2="254" y2="44"/>
+            </g>
+            <ellipse cx="150" cy="43" rx="86" ry="34" stroke="#c9a35f" opacity=".55"/>
+          </svg>
+          <div class="st-foot"><span>MUSIC.LINDONGAI.CN</span><span>进入站点 →</span></div>
+        </a>
+
+        <a class="station narrow" href="https://emoji.lindongai.cn/" target="_blank" rel="noopener">
+          <div class="st-top"><span class="st-idx">03 / Stickers</span><span class="st-arrow">↗</span></div>
+          <div class="st-name">表情包站</div>
+          <div class="st-en">张起灵 Ai</div>
+          <p class="st-desc">聊天定角色，批量生成贴纸和 GIF，打包导出。</p>
+          <div class="st-foot"><span>EMOJI.LINDONGAI.CN</span><span>进入站点 →</span></div>
+        </a>
+
+        <a class="station narrow" href="https://love.lindong.dpdns.org/" target="_blank" rel="noopener">
+          <div class="st-top"><span class="st-idx">04 / For Two</span><span class="st-arrow">↗</span></div>
+          <div class="st-name">情侣站</div>
+          <div class="st-en">Since 2024.05.20</div>
+          <p class="st-desc">和 Yukimi 的小站：相册、留言、歌单，还有一个会陪聊天的 AI。</p>
+          <div class="st-foot"><span>LOVE.LINDONG.DPDNS.ORG</span><span>进入站点 →</span></div>
+        </a>
+
+        <a class="station narrow" href="https://www.youtube.com/channel/UCky1jxUK2yP9fD4Qn7F9Tig" target="_blank" rel="noopener">
+          <div class="st-top"><span class="st-idx">05 / Channel</span><span class="st-arrow">↗</span></div>
+          <div class="st-name">环球美景</div>
+          <div class="st-en">Global Scenic Wonders</div>
+          <p class="st-desc">YouTube 风景频道，每天 08:00 更新一条竖屏 Shorts。</p>
+          <div class="st-foot"><span>YOUTUBE · @环球美景</span><span>每日 08:00 更新</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 IN ORBIT ============ -->
+  <section id="orbit">
+    <div class="shell">
+      <div class="sec-head reveal">
+        <span class="eyebrow">03 / In Orbit</span>
+        <h2 class="display">Made of <em>curiosity.</em></h2>
+      </div>
+
+      <div class="orbit-grid">
+        <div class="orbit-card reveal">
+          <svg class="diagram" viewBox="0 0 460 190" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+            <rect x="150" y="22" width="150" height="120" opacity=".22"/><rect x="168" y="32" width="150" height="120" opacity=".4"/>
+            <rect x="186" y="42" width="150" height="120" opacity=".65"/><rect x="204" y="52" width="150" height="120" opacity=".9"/>
+            <line x1="20" y1="150" x2="130" y2="150" opacity=".5"/><circle cx="136" cy="150" r="3" fill="#c9a35f" stroke="none"/>
+            <line x1="354" y1="66" x2="440" y2="66" opacity=".5"/><circle cx="348" cy="66" r="3" fill="currentColor" stroke="none"/>
+            <text x="20" y="132" fill="#a9aca0" stroke="none" font-family="IBM Plex Mono" font-size="8" letter-spacing="2">IMAGINATION</text>
+            <text x="392" y="56" fill="#a9aca0" stroke="none" font-family="IBM Plex Mono" font-size="8" letter-spacing="2">IN / PROCESS</text>
+            <text x="20" y="182" fill="#6f7468" stroke="none" font-family="IBM Plex Mono" font-size="8" letter-spacing="2">WORKFLOW STUDY / 01</text>
+          </svg>
+          <span class="st-idx">01 / Software &amp; Imagination</span>
+          <h3>AI 影像 <span style="font-size:.55em;color:var(--mint);font-style:italic">— images &amp; video</span></h3>
+          <p>从生图站到号池中转，再到 Agnes 的图和视频模型——一条自己搭出来的 AI 影像流水线，够自己和朋友们随便造。</p>
+          <div class="tags"><span>GPT-Image</span><span>Agnes</span><span>TeleAPI</span></div>
+        </div>
+
+        <div class="orbit-card offset reveal">
+          <svg class="diagram" viewBox="0 0 460 190" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+            <circle cx="230" cy="95" r="58" opacity=".8"/>
+            <circle cx="230" cy="95" r="86" opacity=".3"/>
+            <ellipse cx="230" cy="95" rx="180" ry="46" transform="rotate(-16 230 95)" opacity=".55"/>
+            <circle cx="86" cy="140" r="3" fill="#c9a35f" stroke="none"/>
+            <circle cx="392" cy="52" r="2.5" fill="currentColor" stroke="none"/>
+            <circle cx="230" cy="95" r="4" fill="currentColor" stroke="none"/>
+            <text x="20" y="30" fill="#a9aca0" stroke="none" font-family="IBM Plex Mono" font-size="8" letter-spacing="2">LOOK FAR.</text>
+            <text x="356" y="182" fill="#6f7468" stroke="none" font-family="IBM Plex Mono" font-size="8" letter-spacing="2">15–25 SEC / DAY</text>
+          </svg>
+          <span class="st-idx">02 / Scenic Wonders</span>
+          <h3>世界风景 <span style="font-size:.55em;color:var(--mint);font-style:italic">— a daily window</span></h3>
+          <p>「环球美景」每天一条 Shorts：选题、配乐、文案都自己来。宇宙很大，先从每天多看一眼远方开始。</p>
+          <div class="tags"><span>YouTube Shorts</span><span>每日 08:00</span><span>中英双语</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 OBSERVER ============ -->
+  <section id="about">
+    <div class="shell">
+      <div class="sec-head reveal">
+        <span class="eyebrow">04 / The Observer</span>
+      </div>
+      <div class="observer">
+        <div class="reveal">
+          <h2 class="display">More than<br /><em>one orbit.</em></h2>
+          <p class="lead">白天有白天的事，晚上和周末折腾电脑。兴趣散落在不同方向，好奇心把它们连在一起——这个主页，就是把它们摆到同一张桌子上。</p>
+          <div class="stamp-row">
+            <div class="stamp">起<br />灵</div>
+            <div class="s-txt"><span class="k">A little trace of Lindong.</span>在服务器之外，留一点位置给生活。</div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="obs-list">
+            <div class="obs-row"><span class="t">Systems &amp; code</span><span class="d">VPS / CADDY / DOCKER / 自托管</span></div>
+            <div class="obs-row"><span class="t">AI &amp; images</span><span class="d">生图 / 视频 / 表情包</span></div>
+            <div class="obs-row"><span class="t">Sound &amp; silence</span><span class="d">音乐 / 三家音源换着听</span></div>
+            <div class="obs-row"><span class="t">Faraway places</span><span class="d">风景 / 短视频 / 环球美景</span></div>
+            <div class="obs-row"><span class="t">Two people</span><span class="d">YUKIMI · SINCE 2024.05.20</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack">
+      <span>Stay curious.</span><b>✦</b><span>Keep making.</span><b>✦</b><span>Listen closely.</span><b>✦</b><span>Look far away.</span><b>✦</b><span>Leave a little room for wonder.</span><b>✦</b>
+    </div>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <footer id="contact">
+    <div class="shell">
+      <div class="foot-cta reveal">
+        <h2 class="display"><a href="https://img.lindongai.cn/" target="_blank" rel="noopener">Leave a <em>signal.</em> <span class="arrow-big">↗</span></a></h2>
+      </div>
+      <div class="foot-mid">
+        <p>宇宙很大，很高兴你在这里遇见我。</p>
+        <div class="foot-links">
+          <a href="https://img.lindongai.cn/" target="_blank" rel="noopener">生图站 ↗</a>
+          <a href="https://music.lindongai.cn/" target="_blank" rel="noopener">音乐 ↗</a>
+          <a href="https://emoji.lindongai.cn/" target="_blank" rel="noopener">表情包 ↗</a>
+          <a href="https://www.youtube.com/channel/UCky1jxUK2yP9fD4Qn7F9Tig" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
+      </div>
+      <div class="foot-bar">
+        <span>© 2026 LINDONG · A PERSONAL OBSERVATORY</span>
+        <span class="mid">STAY CURIOUS. KEEP WANDERING.</span>
+        <span>LINDONGAI.CN</span>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<button id="backTop" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionOn = !reduced;
+  if (reduced) document.documentElement.classList.add("motion-off","no-anim");
+
+  /* ---------- starfield canvas ---------- */
+  var canvas = document.getElementById("world"), ctx = canvas.getContext("2d");
+  var stars = [], W = 0, H = 0, t = 0, mx = 0, my = 0, raf = null;
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    stars = [];
+    var n = Math.min(150, Math.floor(W * H / 11000));
+    for (var i = 0; i < n; i++){
+      stars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.3+0.3,
+                   p: Math.random()*Math.PI*2, s: 0.4+Math.random()*0.9, d: Math.random()*0.6+0.2 });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t += 0.008;
+    var g = ctx.createRadialGradient(W*0.78, H*0.12, 0, W*0.78, H*0.12, Math.max(W,H)*0.75);
+    g.addColorStop(0, "rgba(64,110,84,0.13)");
+    g.addColorStop(0.5, "rgba(30,52,40,0.05)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    for (var i = 0; i < stars.length; i++){
+      var st = stars[i];
+      var tw = 0.45 + 0.55 * Math.abs(Math.sin(t * st.s + st.p));
+      var x = st.x + mx * 14 * st.d, y = st.y + my * 10 * st.d;
+      ctx.beginPath();
+      ctx.arc(x, y, st.r, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(226,232,220," + (0.55 * tw).toFixed(3) + ")";
+      ctx.fill();
+    }
+    /* orbit rings, upper right */
+    ctx.save();
+    ctx.translate(W*0.82 + mx*8, H*0.3 + my*6);
+    ctx.rotate(-0.32);
+    for (var k = 0; k < 3; k++){
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 150 + k*44, 44 + k*13, 0, 0, Math.PI*2);
+      ctx.strokeStyle = "rgba(168,200,180," + (0.10 - k*0.025).toFixed(3) + ")";
+      ctx.stroke();
+    }
+    var a = t * 0.55;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a)*150, Math.sin(a)*44, 2.2, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(201,163,95,0.9)"; ctx.fill();
+    ctx.restore();
+    if (motionOn) raf = requestAnimationFrame(draw);
+  }
+  function start(){ if (!raf && motionOn){ raf = requestAnimationFrame(draw); } }
+  function stop(){ if (raf){ cancelAnimationFrame(raf); raf = null; } draw(); }
+  resize(); draw(); start();
+  window.addEventListener("resize", function(){ resize(); if (!motionOn) draw(); });
+  window.addEventListener("pointermove", function(e){
+    mx = (e.clientX / window.innerWidth - 0.5);
+    my = (e.clientY / window.innerHeight - 0.5);
+    if (!motionOn) draw();
+  }, { passive:true });
+
+  /* ---------- motion toggle ---------- */
+  var mBtn = document.getElementById("motionBtn"), mLbl = document.getElementById("motionLabel");
+  function applyMotion(){
+    mLbl.textContent = motionOn ? "MOTION ON" : "MOTION OFF";
+    mBtn.setAttribute("aria-pressed", motionOn ? "false" : "true");
+    mBtn.setAttribute("aria-label", motionOn ? "暂停动效" : "开启动效");
+    document.documentElement.classList.toggle("motion-off", !motionOn);
+    if (motionOn) start(); else stop();
+  }
+  mBtn.addEventListener("click", function(){ motionOn = !motionOn; applyMotion(); });
+  applyMotion();
+
+  /* ---------- mobile menu ---------- */
+  var menuBtn = document.getElementById("menuBtn"), nav = document.getElementById("mainNav");
+  menuBtn.addEventListener("click", function(){
+    var open = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  nav.addEventListener("click", function(e){
+    if (e.target.closest("a")){ nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); }
+  });
+
+  /* ---------- clock (Asia/Shanghai) ---------- */
+  var clock = document.getElementById("clock");
+  function tick(){
+    try {
+      clock.textContent = new Intl.DateTimeFormat("zh-CN",{ timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false }).format(new Date());
+    } catch(e){
+      var d = new Date(); clock.textContent = d.toLocaleTimeString("zh-CN",{hour12:false});
+    }
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- days with Yukimi ---------- */
+  var startDate = new Date(2024, 4, 20); /* 2024-05-20 */
+  var now = new Date();
+  var days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - startDate) / 86400000) + 1;
+  document.getElementById("daysNum").textContent = days.toLocaleString("en-US");
+
+  /* ---------- reveal on scroll ---------- */
+  var revealEls = document.querySelectorAll(".reveal");
+  function revealAll(){ revealEls.forEach(function(el){ el.classList.add("in"); }); }
+  if ("IntersectionObserver" in window && motionOn){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: 0.05, rootMargin: "0px 0px 12% 0px" });
+    revealEls.forEach(function(el){ io.observe(el); });
+    /* Safety net: nothing stays hidden if the observer never fires. */
+    setTimeout(revealAll, 1400);
+  } else {
+    revealAll();
+  }
+
+  /* ---------- progress + back to top + nav active ---------- */
+  var prog = document.getElementById("progress"), backTop = document.getElementById("backTop");
+  var navLinks = Array.prototype.slice.call(nav.querySelectorAll("a"));
+  var sections = ["top","notes","stations","orbit","about","contact"].map(function(id){ return document.getElementById(id); });
+  function onScroll(){
+    var st = window.scrollY, dh = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (dh > 0 ? (st / dh * 100) : 0) + "%";
+    backTop.classList.toggle("show", st > 600);
+    var current = 0;
+    sections.forEach(function(sec, i){ if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.4) current = i; });
+    navLinks.forEach(function(a, i){ a.classList.toggle("active", i === current); });
+  }
+  window.addEventListener("scroll", onScroll, { passive:true });
+  onScroll();
+  backTop.addEventListener("click", function(){ window.scrollTo({ top:0, behavior: motionOn ? "smooth" : "auto" }); });
+
+  /* ---------- marquee: duplicate for seamless loop ---------- */
+  var track = document.getElementById("marqueeTrack");
+  track.innerHTML += track.innerHTML;
+})();
+</script>
+
+<script>
+/* Opening sequence ("boot").
+ * Six beats on a fixed 30 fps frame clock (played at 1.7x, ≈5.6 s total):
+ *   1 ignition   a spark, then a hairline across the dark
+ *   2 aperture   the dome slit opens onto the star field
+ *   3 forge      four faceted blades tumble in and dock into a solid star
+ *   4 alignment  a gyroscope of arcs tumbles around it, spins down into one plane, collapses
+ *   5 name       the extruded "lindong" wordmark is struck stroke by stroke
+ *   6 launch     the camera flies through the name; everything dissolves
+ * Any click, key, wheel or touch jumps straight to the launch. */
+(function(){
+  "use strict";
+  var root = document.documentElement;
+  if (!root.classList.contains("booting")) return;
+
+  var FPS = 30, SPEED = 1.7;
+  var OPEN = 22, FORGE = 80, ALIGN = 96, LOCK = 146, NAME = 160, EXIT = 245, END = 284;
+  var TAU = Math.PI * 2;
+
+  var clamp01 = function(v){ return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ramp = function(f, a, b){ return clamp01((f - a) / (b - a)); };
+  var lerp = function(a, b, u){ return a + (b - a) * u; };
+  var outCubic = function(u){ return 1 - Math.pow(1 - u, 3); };
+  var outExpo = function(u){ return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u); };
+  var inCubic = function(u){ return u * u * u; };
+  var inExpo = function(u){ return u <= 0 ? 0 : Math.pow(2, 10 * u - 10); };
+  var inOut = function(u){ return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+  var inOutExpo = function(u){ return u <= 0 ? 0 : u >= 1 ? 1 : u < .5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2; };
+  var outBack = function(u){ return 1 + 2.70158 * Math.pow(u - 1, 3) + 1.70158 * Math.pow(u - 1, 2); };
+  var n2 = function(v){ return v.toFixed(2); };
+  var random = (function(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var v = Math.imul(seed ^ seed >>> 15, 1 | seed); v = v + Math.imul(v ^ v >>> 7, 61 | v) ^ v; return ((v ^ v >>> 14) >>> 0) / 4294967296; }; })(1836);
+
+  var PAPER = "#e9e6da", CELADON = "#a8c8b4", GOLD = "#c9a35f";
+
+  /* The star as a solid. Tips in order round the outline. */
+  var TIPS = [[0,-1],[-1,0],[0,1],[1,0]];
+  var LAND = [62, 80, 74, 68];
+  var STAR_R = .3325, APEX = .21, CAMERA = 5;
+  var LIGHT = (function(v){ var m = Math.hypot(v[0], v[1], v[2]); return v.map(function(c){ return c / m; }); })([-.5, -.62, .6]);
+  var SHADE_DARK = [26, 44, 36], SHADE_LIGHT = [246, 244, 233];
+  var FACETS = [];
+  (function(){
+    var HALF = 6, K = 4 / 14;
+    for (var c = 0; c < 4; c++){
+      var a = TIPS[c], b = TIPS[(c + 1) % 4], curve = [];
+      for (var i = 0; i <= HALF * 2; i++){
+        var u = i / (HALF * 2), v = 1 - u, w0 = v * v * v + 3 * v * v * u * K, w1 = u * u * u + 3 * v * u * u * K;
+        curve.push([a[0] * w0 + b[0] * w1, a[1] * w0 + b[1] * w1, 0]);
+      }
+      [1, -1].forEach(function(side){
+        var apex = [0, 0, side * APEX];
+        [[c, curve.slice(0, HALF + 1)], [(c + 1) % 4, curve.slice(HALF)]].forEach(function(pair){
+          var tip = pair[0], edge = pair[1];
+          var p = edge[0], r = edge[edge.length - 1];
+          var uu = [p[0] - apex[0], p[1] - apex[1], p[2] - apex[2]], vv = [r[0] - apex[0], r[1] - apex[1], r[2] - apex[2]];
+          var n = [uu[1] * vv[2] - uu[2] * vv[1], uu[2] * vv[0] - uu[0] * vv[2], uu[0] * vv[1] - uu[1] * vv[0]];
+          var m = Math.hypot(n[0], n[1], n[2]) * (Math.sign(n[2]) === side ? 1 : -1);
+          FACETS.push({ tip: tip, points: [apex].concat(edge), normal: n.map(function(x){ return x / m; }) });
+        });
+      });
+    }
+  })();
+
+  var RINGS = [
+    { r: 352, w: 2,  span: TAU * .82, turns: 1.4,  ax: .9,  ay: .35, color: CELADON, side: 0 },
+    { r: 300, w: 18, span: TAU * .3,  turns: -2.2, ax: -.6, ay: 1.1, color: CELADON, side: 1 },
+    { r: 248, w: 2,  span: TAU,       turns: .6,   ax: .4,  ay: -.8, color: GOLD,    side: 0, dashed: true },
+    { r: 200, w: 10, span: TAU * .56, turns: 2.8,  ax: -1.2, ay: -.5, color: PAPER,  side: 0 },
+    { r: 150, w: 2,  span: TAU * .88, turns: -1.8, ax: .7,  ay: 1.4, color: CELADON, side: 1 },
+    { r: 104, w: 14, span: TAU * .2,  turns: 3.6,  ax: 1.5, ay: -.9, color: GOLD,    side: 1 }
+  ];
+  var SATELLITES = [{ ring: 2, at: 0, turns: 1.9, size: 9, color: GOLD }, { ring: 4, at: Math.PI, turns: -2.6, size: 7, color: PAPER }];
+
+  /* The wordmark "lindong", built from heavy strokes on a 416 x 100 grid. [x offset, strokes] */
+  var LETTERS = [
+    [0,   ["M10 2V98"]],
+    [30,  ["M10 30V98", "M10 3V6"]],
+    [56,  ["M6 98V38", "M6 42Q6 10 33 10Q60 10 60 42V98"]],
+    [128, ["M56 2V98", "M56 44Q56 10 30 10Q4 10 4 52Q4 94 30 94Q56 94 56 60"]],
+    [196, ["M33 10A24 42 0 1 0 33 94A24 42 0 1 0 33 10"]],
+    [262, ["M6 98V38", "M6 42Q6 10 33 10Q60 10 60 42V98"]],
+    [334, ["M56 38Q52 12 30 12Q6 12 6 50Q6 86 30 86Q52 86 56 64V94Q56 112 34 110"]]
+  ];
+  var WORD_W = 416, WORD_H = 100;
+  var DOT = [406, 90];
+  var LAYERS = 8;
+  var DEPTH_NEAR = [150, 180, 164], DEPTH_FAR = [30, 52, 42];
+
+  var strokes = [];
+  LETTERS.forEach(function(L, li){ L[1].forEach(function(d, si){ strokes.push({ x: L[0], d: d, start: NAME + 2 + li * 4 + si * 3 }); }); });
+
+  function slice(layer){
+    var u = (layer - 1) / (LAYERS - 2);
+    var color = layer ? "rgb(" + DEPTH_NEAR.map(function(c, i){ return Math.round(lerp(c, DEPTH_FAR[i], u)); }).join(",") + ")" : PAPER;
+    var paths = strokes.map(function(s){
+      return '<path class="boot-stroke" transform="translate(' + s.x + ' 0)" d="' + s.d + '" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0"/>';
+    }).join("");
+    var dot = layer ? "" : '<g class="boot-dot" opacity="0"><circle cx="0" cy="0" r="8" fill="' + GOLD + '"/></g>';
+    return '<svg class="boot-wordmark" style="--layer:' + layer + '" viewBox="0 0 ' + WORD_W + ' ' + WORD_H + '" fill="none">' +
+      '<g stroke="' + color + '" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt">' + paths + "</g>" + dot + "</svg>";
+  }
+
+  var overlay = document.createElement("div");
+  overlay.className = "boot";
+  overlay.setAttribute("aria-hidden", "true");
+  var wordHtml = "";
+  for (var li2 = LAYERS - 1; li2 >= 0; li2--) wordHtml += slice(li2);
+  overlay.innerHTML =
+    '<canvas class="boot-stars"></canvas>' +
+    '<div class="boot-content">' +
+      '<i class="boot-spike boot-spike-x"></i><i class="boot-spike boot-spike-y"></i>' +
+      '<canvas class="boot-solid"></canvas>' +
+      '<i class="boot-shock"></i>' +
+      '<div class="boot-title"><div class="boot-plate">' +
+        '<div class="boot-word">' + wordHtml + "</div>" +
+        '<div class="boot-bar"><span>Stay curious, keep making.</span></div>' +
+        '<div class="boot-zh">张起灵 · 私人观测站</div>' +
+      "</div></div>" +
+    "</div>" +
+    '<i class="boot-shutter boot-shutter-top"></i><i class="boot-shutter boot-shutter-bottom"></i>' +
+    '<i class="boot-ignite"></i><i class="boot-spark"></i>' +
+    '<div class="boot-skip">SKIP <b>⟶</b></div>';
+  document.body.appendChild(overlay);
+
+  function q(s){ return overlay.querySelector(s); }
+  function qa(s){ return Array.prototype.slice.call(overlay.querySelectorAll(s)); }
+  var el = {
+    stars: q(".boot-stars"), solid: q(".boot-solid"), content: q(".boot-content"),
+    spikeX: q(".boot-spike-x"), spikeY: q(".boot-spike-y"), shock: q(".boot-shock"),
+    title: q(".boot-title"), plate: q(".boot-plate"), strokes: qa(".boot-stroke"), dot: q(".boot-dot"),
+    bar: q(".boot-bar"), zh: q(".boot-zh"),
+    shutTop: q(".boot-shutter-top"), shutBottom: q(".boot-shutter-bottom"),
+    ignite: q(".boot-ignite"), spark: q(".boot-spark"), skip: q(".boot-skip")
+  };
+
+  var sky = el.stars.getContext("2d"), g = el.solid.getContext("2d");
+  var STARS = [];
+  for (var si2 = 0; si2 < 340; si2++){
+    var tint = random();
+    STARS.push({ x: random() * 2 - 1, y: random() * 2 - 1, z: random(), size: .5 + random() * 1.3, color: tint > .9 ? GOLD : tint > .7 ? CELADON : PAPER });
+  }
+  var width = 0, height = 0, dpr = 1, stage = 600;
+  function resize(){
+    width = window.innerWidth; height = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stage = width <= 760 ? Math.min(width * .92, height * .66) : Math.min(Math.min(width, height) * .78, 760);
+    [el.stars, el.solid].forEach(function(cv){ cv.width = Math.round(width * dpr); cv.height = Math.round(height * dpr); });
+  }
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+
+  function drawStars(F){
+    sky.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sky.clearRect(0, 0, width, height);
+    var alpha = ramp(F, OPEN, OPEN + 16) * (1 - ramp(F, EXIT + 22, END - 2));
+    if (alpha <= 0) return;
+    var warp = ramp(F, EXIT - 9, END);
+    var travel = F * .0005 + 1.5 * inCubic(warp);
+    var streak = .002 + .42 * warp * warp;
+    var cx = width / 2, cy = height / 2, reach = Math.max(width, height) * .5;
+    sky.lineCap = "round";
+    for (var i = 0; i < STARS.length; i++){
+      var star = STARS[i];
+      var z = (star.z - travel) % 1; if (z < 0) z += 1;
+      var near = .06 + z * .94, far = .06 + Math.min(1, z + streak) * .94;
+      var x0 = cx + star.x / near * reach * .6, y0 = cy + star.y / near * reach * .6;
+      if (x0 < -40 || x0 > width + 40 || y0 < -40 || y0 > height + 40) continue;
+      var x1 = cx + star.x / far * reach * .6, y1 = cy + star.y / far * reach * .6;
+      sky.globalAlpha = alpha * Math.min(1, (1 - z) * 3) * (.35 + .65 * (1 - z));
+      sky.strokeStyle = star.color;
+      sky.lineWidth = star.size * (.6 + (1 - z) * 1.1);
+      sky.beginPath(); sky.moveTo(x1, y1); sky.lineTo(x0 + .01, y0 + .01); sky.stroke();
+    }
+    sky.globalAlpha = 1;
+  }
+
+  function turnX(p, c, s){ var y = p[1] * c - p[2] * s; p[2] = p[1] * s + p[2] * c; p[1] = y; }
+  function turnY(p, c, s){ var x = p[0] * c + p[2] * s; p[2] = -p[0] * s + p[2] * c; p[0] = x; }
+
+  function drawSolid(F){
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, width, height);
+    if (F < LAND[0] - 14 || F >= NAME) return;
+    var unit = stage * STAR_R, cx = width / 2, cy = height / 2;
+    function project(p){ var s = CAMERA / (CAMERA - p[2]); return [cx + p[0] * s * unit, cy + p[1] * s * unit]; }
+
+    var whole = inOut(ramp(F, FORGE, FORGE + 32));
+    var tip = lerp(.62, 1.38, inOut(ramp(F, LOCK + 3, NAME))), yaw = -.5 + (F - ALIGN) * .011;
+    var collapse = inExpo(ramp(F, LOCK + 4, NAME));
+    var shrink = inOut(ramp(F, ALIGN, ALIGN + 18));
+    var ry = F < FORGE + 32 ? lerp(-.62, TAU, whole) : (F - FORGE - 32) * .075;
+    var rx = .42 * (1 - whole) + .34 * ramp(F, ALIGN + 16, ALIGN + 30) + (tip - .62);
+    var scale = (1 - .04 * ramp(F, FORGE, ALIGN)) * (1 - shrink * .78) * (1 - collapse);
+    var cy_ = Math.cos(ry), sy_ = Math.sin(ry), cx_ = Math.cos(rx), sx_ = Math.sin(rx);
+
+    var spin = Math.pow(1 - ramp(F, ALIGN + 4, LOCK), 2.2);
+    var ct = Math.cos(tip), st = Math.sin(tip), cw = Math.cos(yaw), sw = Math.sin(yaw);
+    function ringPoint(ring, angle){
+      var r = ring.r / 800 / STAR_R * (1 - collapse), p = [r * Math.cos(angle), r * Math.sin(angle), 0];
+      var ax = ring.ax * TAU * spin, ay = ring.ay * TAU * spin;
+      turnX(p, Math.cos(ax), Math.sin(ax)); turnY(p, Math.cos(ay), Math.sin(ay)); turnY(p, cw, sw); turnX(p, ct, st);
+      return p;
+    }
+    function drawRings(front){
+      if (F < ALIGN + 4) return;
+      g.lineCap = "butt"; g.lineJoin = "round";
+      RINGS.forEach(function(ring){
+        var sweep = outCubic(ramp(F, ALIGN + 4 + RINGS.indexOf(ring) * 3, ALIGN + 24 + RINGS.indexOf(ring) * 3)) * ring.span;
+        if (sweep <= 1e-3) return;
+        var start = (ring.side ? Math.PI / 2 : -Math.PI / 2) + ring.turns * TAU * spin - sweep / 2;
+        var steps = ring.dashed ? 180 : Math.max(10, Math.ceil(sweep / TAU * 140));
+        g.beginPath();
+        var previous = ringPoint(ring, start), pen = false;
+        for (var k = 1; k <= steps; k++){
+          var point = ringPoint(ring, start + sweep * k / steps);
+          var visible = (previous[2] + point[2] >= -1e-6) === front && !(ring.dashed && k % 3 !== 0);
+          if (visible){ if (!pen){ var a = project(previous); g.moveTo(a[0], a[1]); } var b = project(point); g.lineTo(b[0], b[1]); }
+          pen = visible; previous = point;
+        }
+        g.globalAlpha = front ? 1 : .38;
+        g.strokeStyle = F >= LOCK ? PAPER : ring.color;
+        g.lineWidth = Math.max(1, ring.w * stage / 760);
+        g.stroke();
+      });
+      var shown = ramp(F, ALIGN + 10, ALIGN + 18);
+      if (shown > 0) SATELLITES.forEach(function(moon){
+        var p = ringPoint(RINGS[moon.ring], moon.at + moon.turns * TAU * spin);
+        if ((p[2] >= -1e-6) !== front) return;
+        var at = project(p);
+        g.globalAlpha = shown * (front ? 1 : .45); g.fillStyle = moon.color;
+        g.beginPath(); g.arc(at[0], at[1], moon.size * stage / 760 * CAMERA / (CAMERA - p[2]) * (1 - collapse), 0, TAU); g.fill();
+      });
+      g.globalAlpha = 1;
+    }
+
+    drawRings(false);
+
+    var drawn = [];
+    FACETS.forEach(function(facet){
+      var land = LAND[facet.tip], axis = TIPS[facet.tip];
+      var flight = ramp(F, land - 14, land), away = (1 - inCubic(flight)) * 5.2, tumble = (1 - outCubic(flight)) * TAU * 1.25;
+      var alpha = F >= FORGE ? 1 : ramp(F, land - 14, land - 9);
+      if (alpha <= 0) return;
+      var ctb = Math.cos(tumble), stb = Math.sin(tumble);
+      function place(v, moved){
+        var p = [v[0], v[1], v[2]];
+        if (tumble){ if (axis[0]) turnX(p, ctb, stb); else turnY(p, ctb, stb); }
+        if (moved){ p[0] = (p[0] + axis[0] * away) * scale; p[1] = (p[1] + axis[1] * away) * scale; p[2] *= scale; }
+        turnY(p, cy_, sy_); turnX(p, cx_, sx_);
+        return p;
+      }
+      var normal = place(facet.normal, false);
+      if (normal[2] <= 0) return;
+      var points = facet.points.map(function(v){ return place(v, true); });
+      var lit = .2 + .8 * Math.max(0, normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]);
+      drawn.push({ points: points, alpha: alpha, depth: points.reduce(function(sum, p){ return sum + p[2]; }, 0) / points.length,
+        color: "rgb(" + SHADE_DARK.map(function(c, i){ return Math.round(lerp(c, SHADE_LIGHT[i], lit)); }).join(",") + ")" });
+    });
+    drawn.sort(function(a, b){ return a.depth - b.depth; });
+    g.lineJoin = "round"; g.lineWidth = .8;
+    drawn.forEach(function(facet){
+      g.beginPath();
+      facet.points.forEach(function(p, i){ var at = project(p); if (i) g.lineTo(at[0], at[1]); else g.moveTo(at[0], at[1]); });
+      g.closePath();
+      g.globalAlpha = facet.alpha; g.fillStyle = g.strokeStyle = facet.color;
+      g.fill(); g.stroke();
+    });
+    g.globalAlpha = 1;
+
+    drawRings(true);
+  }
+
+  function set(node, key, value){ if (node["_" + key] !== value){ node["_" + key] = value; node.style[key] = value; } }
+  function attr(node, key, value){ if (node["$" + key] !== value){ node["$" + key] = value; node.setAttribute(key, value); } }
+
+  function frame(t){
+    var F = t * FPS, f = Math.floor(F);
+    var diag = Math.hypot(width, height);
+
+    /* 1 · ignition */
+    set(el.spark, "opacity", F < 1 ? "0" : String(1 - ramp(F, OPEN, OPEN + 6)));
+    set(el.spark, "transform", "translate(-50%,-50%) scale(" + Math.max(0, outBack(ramp(F, 1, 8))).toFixed(3) + ")");
+    set(el.ignite, "opacity", F < 6 ? "0" : String(1 - ramp(F, OPEN + 4, OPEN + 12)));
+    set(el.ignite, "transform", "scaleX(" + outExpo(ramp(F, 6, OPEN)).toFixed(4) + ")");
+
+    /* 2 · aperture */
+    var open = inOutExpo(ramp(F, OPEN, OPEN + 26));
+    set(el.shutTop, "transform", "translateY(" + (-open * 102).toFixed(2) + "%)");
+    set(el.shutBottom, "transform", "translateY(" + (open * 102).toFixed(2) + "%)");
+    var edge = String(ramp(F, OPEN - 1, OPEN + 1) * (1 - ramp(F, OPEN + 18, OPEN + 26)));
+    set(el.shutTop, "opacity", F >= OPEN + 26 ? "0" : "1"); set(el.shutBottom, "opacity", F >= OPEN + 26 ? "0" : "1");
+    if (overlay._edge !== edge){ overlay._edge = edge; overlay.style.setProperty("--edge", edge); }
+    drawStars(F);
+
+    /* 3–4 · solid star + gyroscope */
+    drawSolid(F);
+    var shakeX = 0, shakeY = 0;
+    TIPS.forEach(function(axis, i){
+      var k = f - LAND[i];
+      if (k >= 0 && k < 3){ var kick = [9, -5, 2][k] * (LAND[i] === FORGE ? 1.8 : 1); shakeX -= axis[0] * kick; shakeY -= axis[1] * kick; }
+    });
+    var spike = F < FORGE ? 0 : outExpo(ramp(F, FORGE, FORGE + 16));
+    var spikeOpacity = F < FORGE ? "0" : String(ramp(F, FORGE, FORGE + 5) * (1 - ramp(F, FORGE + 12, FORGE + 34)) * .8);
+    set(el.spikeX, "transform", "scaleX(" + spike.toFixed(4) + ")"); set(el.spikeX, "opacity", spikeOpacity);
+    set(el.spikeY, "transform", "scaleY(" + spike.toFixed(4) + ")"); set(el.spikeY, "opacity", spikeOpacity);
+    var punch = (F >= FORGE ? .04 * (1 - outCubic(ramp(F, FORGE, FORGE + 14))) : 0) + (F >= NAME ? .05 * (1 - outCubic(ramp(F, NAME, NAME + 16))) : 0);
+    set(el.content, "transform", "translate(" + shakeX.toFixed(1) + "px," + shakeY.toFixed(1) + "px) scale(" + (1 + punch).toFixed(4) + ")");
+
+    /* 5 · name */
+    var shock = ramp(F, NAME, NAME + 24);
+    set(el.shock, "opacity", shock > 0 && shock < 1 ? String((1 - shock) * .7) : "0");
+    var shockSize = (outCubic(shock) * diag * 1.05).toFixed(1) + "px";
+    set(el.shock, "width", shockSize); set(el.shock, "height", shockSize);
+    var leave = ramp(F, EXIT, EXIT + 26);
+    set(el.title, "visibility", F >= NAME && F < EXIT + 26 ? "visible" : "hidden");
+    var swing = outCubic(ramp(F, NAME, NAME + 56)), drift = ramp(F, NAME + 40, EXIT + 12);
+    var turn = lerp(-46, -9, swing) + 18 * drift, pitch = lerp(20, 6, swing) - 6 * drift;
+    set(el.plate, "transform", "translateZ(" + (inCubic(leave) * 1180).toFixed(1) + "px) rotateX(" + pitch.toFixed(2) + "deg) rotateY(" + turn.toFixed(2) + "deg)");
+    set(el.title, "opacity", String(1 - ramp(F, EXIT + 12, EXIT + 25)));
+    el.strokes.forEach(function(path, i){
+      var s = strokes[i % strokes.length];
+      attr(path, "opacity", F >= s.start ? "1" : "0");
+      attr(path, "stroke-dashoffset", (1 - outExpo(ramp(F, s.start, s.start + 14))).toFixed(4));
+    });
+    if (el.dot){
+      var pop = ramp(F, NAME + 30, NAME + 42);
+      attr(el.dot, "transform", "translate(" + DOT[0] + " " + DOT[1] + ") rotate(" + n2((1 - outCubic(pop)) * -180) + ") scale(" + Math.max(0, outBack(pop)).toFixed(4) + ")");
+      attr(el.dot, "opacity", pop > 0 ? "1" : "0");
+    }
+    set(el.bar, "clipPath", "inset(0 " + ((1 - outExpo(ramp(F, NAME + 38, NAME + 54))) * 100).toFixed(2) + "% 0 0)");
+    var zh = ramp(F, NAME + 52, NAME + 68);
+    set(el.zh, "opacity", String(zh));
+    set(el.zh, "letterSpacing", (.9 - .4 * outCubic(zh)).toFixed(3) + "em");
+    set(el.skip, "opacity", String(ramp(F, 30, 42) * .5 * (1 - ramp(F, EXIT, EXIT + 4))));
+    /* 6 · launch: the name rushes past (above) and the star field stretches, then dissolves (drawStars) */
+  }
+
+  var t = 0, last = performance.now(), raf = 0, ended = false, handedOff = false;
+  function handoff(){
+    if (handedOff) return;
+    if (!ended){ setTimeout(handoff, 60); return; }
+    handedOff = true;
+    window.removeEventListener("keydown", skip);
+    window.removeEventListener("wheel", skip);
+    window.removeEventListener("touchstart", skip);
+    window.removeEventListener("resize", resize);
+    root.classList.remove("booting");
+    overlay.style.transition = "opacity .55s ease";
+    overlay.style.pointerEvents = "none";
+    requestAnimationFrame(function(){ overlay.style.opacity = "0"; });
+    setTimeout(function(){ overlay.remove(); }, 650);
+  }
+  function finishTimeline(){
+    if (ended) return;
+    ended = true;
+    cancelAnimationFrame(raf);
+    while (overlay.firstChild) overlay.firstChild.remove();
+    handoff();
+  }
+  function tick(nowTime){
+    t += Math.min(1 / 15, Math.max(0, (nowTime - last) / 1000)) * SPEED;
+    last = nowTime;
+    try { frame(t); } catch (err) { if (window.console) console.warn("[boot]", err); t = END / FPS; }
+    if (t * FPS >= END) finishTimeline();
+    else raf = requestAnimationFrame(tick);
+  }
+  function skip(){ if (!ended && t * FPS < EXIT) t = EXIT / FPS; }
+  overlay.addEventListener("pointerdown", skip);
+  window.addEventListener("keydown", skip);
+  window.addEventListener("wheel", skip, { passive: true });
+  window.addEventListener("touchstart", skip, { passive: true });
+  /* Last resort: the page never stays behind the overlay. */
+  setTimeout(function(){ skip(); setTimeout(function(){ finishTimeline(); }, 1800); }, 14000);
+  frame(0);
+  raf = requestAnimationFrame(function(n){ last = n; raf = requestAnimationFrame(tick); });
+})();
+</script>
+</body>
+</html>
