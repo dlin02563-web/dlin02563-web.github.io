@@ -1629,7 +1629,7 @@
     }
     var html = "<!doctype html>\n" + clone.outerHTML;
     var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    var pw = prompt('输入后台密码保存到域名（留空则只下载文件）'); if (pw) { fetch('/api/homepage-save', { method: 'POST', headers: { 'Content-Type': 'text/html;charset=utf-8', 'X-Admin-Password': pw }, body: html }).then(function(r){ return r.text().then(function(t){ status.textContent = r.ok ? '✓ 已保存到域名，刷新页面即可看到' : '保存失败：' + t; }); }).catch(function(e){ status.textContent = '保存失败：' + e; }); } var url = URL.createObjectURL(blob);
+    var pw = prompt('输入后台密码保存到域名（留空则只下载文件）'); if (pw) { fetch('/api/homepage-save', { method: 'POST', headers: { 'Content-Type': 'text/html;charset=utf-8', 'X-Admin-Password': pw }, body: html }).then(function(r){ return r.text().then(function(t){ status.textContent = r.ok ? '✓ 已保存到域名，刷新页面即可看到' : '保存失败：' + t; }); }).catch(function(e){ status.textContent = '保存失败：' + e; }); return; } var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = "index.html";
     document.body.appendChild(a); a.click(); a.remove();
