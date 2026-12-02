@@ -338,6 +338,51 @@
     .reveal{opacity:1;transform:none;transition:none}
   }
 </style>
+<style id="adminStyle">
+  /* ---------- admin editor (in-page, export-to-publish) ---------- */
+  #adminBtn{position:fixed;left:22px;bottom:22px;z-index:80;display:inline-flex;align-items:center;gap:8px;
+    min-height:46px;padding:0 18px;border:1px solid var(--amber);border-radius:999px;
+    background:rgba(10,18,14,.92);color:var(--ink);font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);transition:.25s}
+  #adminBtn:hover{background:var(--amber);color:#0a0f0c}
+  #adminBtn svg{width:15px;height:15px}
+  #adminBackdrop{position:fixed;inset:0;z-index:85;background:rgba(3,6,5,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+  #adminBackdrop.open{opacity:1;pointer-events:auto}
+  #adminPanel{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(560px,100vw);
+    background:#0b130e;color:var(--ink);border-left:1px solid var(--line);
+    transform:translateX(102%);transition:transform .35s ease;display:flex;flex-direction:column;
+    font-family:var(--sans);box-shadow:-24px 0 60px rgba(0,0,0,.5)}
+  #adminPanel.open{transform:none}
+  .adm-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);flex:none}
+  .adm-head h2{font-family:var(--serif-cn);font-size:22px;font-weight:600;margin:0}
+  .adm-head p{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:var(--ink-dim)}
+  .adm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .adm-actions button{min-height:42px;padding:0 16px;border:1px solid var(--line);font-size:13px;transition:.2s}
+  .adm-actions button:hover{border-color:var(--amber);color:var(--amber)}
+  .adm-actions .primary{background:var(--amber);border-color:var(--amber);color:#0a0f0c;font-weight:500}
+  .adm-actions .primary:hover{background:#dcb877;color:#0a0f0c}
+  #adminStatus{margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--amber);min-height:15px}
+  #adminForm{overflow-y:auto;padding:6px 22px 40px;flex:1;-webkit-overflow-scrolling:touch}
+  .adm-sec{border-top:1px solid var(--line-soft);padding:18px 0 6px;margin-top:10px}
+  .adm-sec>h3{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--amber);text-transform:uppercase;margin:0 0 14px;font-weight:500}
+  .adm-item{border:1px solid var(--line-soft);padding:14px 14px 6px;margin-bottom:14px;background:rgba(190,220,200,.02)}
+  .adm-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .adm-item-head b{font-size:13px;font-weight:500;color:var(--ink)}
+  .adm-del{color:#d08068;font-size:12px;min-height:32px;padding:0 6px}
+  .adm-del:hover{text-decoration:underline}
+  .adm-f{margin-bottom:12px}
+  .adm-f label{display:block;font-size:11.5px;color:var(--ink-dim);letter-spacing:.06em;margin-bottom:6px}
+  .adm-f input[type="text"],.adm-f input[type="url"],.adm-f input[type="date"],.adm-f textarea,.adm-f select{
+    width:100%;background:#070d0b;border:1px solid var(--line);color:var(--ink);
+    font:inherit;font-size:14px;line-height:1.6;padding:9px 11px;border-radius:0;outline:none}
+  .adm-f textarea{min-height:64px;resize:vertical}
+  .adm-f input:focus,.adm-f textarea:focus,.adm-f select:focus{border-color:var(--amber)}
+  .adm-f input[type="color"]{width:64px;height:38px;padding:2px;background:#070d0b;border:1px solid var(--line);cursor:pointer}
+  .adm-add{width:100%;min-height:42px;border:1px dashed var(--line);color:var(--ink-dim);font-size:13px;margin-bottom:14px}
+  .adm-add:hover{border-color:var(--amber);color:var(--amber)}
+  .adm-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){ .adm-row2{grid-template-columns:1fr} #adminBtn{left:14px;bottom:14px} }
+</style>
 <style>.hero-avatar{aspect-ratio:1/1!important;align-self:center!important}.hero-avatar video{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;display:block!important}</style></head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -394,7 +439,7 @@
       <div class="hero-intro">
         <p>这里是<b>张起灵</b>的私人观测站。平时折腾 <b>AI 生图、音乐、表情包</b>和几台一直开着的小服务器，也每天往 YouTube 上发一条世界风景。东西都摆在下面，自己随便逛。</p>
         <div class="hero-days">
-          <div class="num" id="daysNum">—</div>
+          <div class="num" id="daysNum" data-start="2024-05-20">—</div>
           <div class="lbl">Days with Yukimi · 自 2024.05.20</div>
         </div>
       </div>
@@ -637,6 +682,25 @@
   </footer>
 </main>
 
+<button id="adminBtn" aria-haspopup="dialog" aria-controls="adminPanel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+  后台编辑
+</button>
+<div id="adminBackdrop"></div>
+<aside id="adminPanel" role="dialog" aria-modal="true" aria-label="后台编辑面板" aria-hidden="true">
+  <div class="adm-head">
+    <h2>后台编辑</h2>
+    <p>网页上的文字、链接、日期、卡片都在下面改，改动会立刻在页面上预览。改完点「导出新版」，输入后台密码即可直接保存到域名；不输密码则下载 index.html 文件。</p>
+    <div class="adm-actions">
+      <button class="primary" id="adminExport" type="button">导出新版 index.html</button>
+      <button id="adminReset" type="button">放弃修改</button>
+      <button id="adminClose" type="button">关闭</button>
+    </div>
+    <div id="adminStatus" role="status"></div>
+  </div>
+  <div id="adminForm"></div>
+</aside>
+
 <button id="backTop" aria-label="回到顶部">↑</button>
 
 <script>
@@ -740,7 +804,9 @@
   tick(); setInterval(tick, 1000);
 
   /* ---------- days with Yukimi ---------- */
-  var startDate = new Date(2024, 4, 20); /* 2024-05-20 */
+  var daysEl = document.getElementById("daysNum");
+  var sp = (daysEl.getAttribute("data-start") || "2024-05-20").split("-");
+  var startDate = new Date(+sp[0], (+sp[1] || 1) - 1, +sp[2] || 1); /* default 2024-05-20 */
   var now = new Date();
   var days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - startDate) / 86400000) + 1;
   document.getElementById("daysNum").textContent = days.toLocaleString("en-US");
@@ -1160,6 +1226,419 @@
   setTimeout(function(){ skip(); setTimeout(function(){ finishTimeline(); }, 1800); }, 14000);
   frame(0);
   raf = requestAnimationFrame(function(n){ last = n; raf = requestAnimationFrame(tick); });
+})();
+</script>
+<script>
+/* Admin editor: every visible text/link on the page is editable here.
+ * The page is static, so edits live in this tab until you export:
+ * "导出新版" downloads a full index.html with the edits baked in
+ * (this editor included, so the exported file stays editable). */
+(function(){
+  "use strict";
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function escHtml(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function linesToBr(v){ return v.split("\n").map(escHtml).join("<br>"); }
+  function brToLines(html){ return String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""); }
+  function lastTextNode(el){
+    for (var i = el.childNodes.length - 1; i >= 0; i--){
+      if (el.childNodes[i].nodeType === 3) return el.childNodes[i];
+    }
+    return null;
+  }
+
+  var panel = $("#adminPanel"), backdrop = $("#adminBackdrop"),
+      form = $("#adminForm"), status = $("#adminStatus");
+  var dirty = false;
+  function markDirty(){ dirty = true; status.textContent = "● 有未导出的修改 — 改完记得点「导出新版」"; }
+  function openPanel(){ buildForm(); panel.classList.add("open"); backdrop.classList.add("open"); panel.setAttribute("aria-hidden","false"); }
+  function closePanel(){ panel.classList.remove("open"); backdrop.classList.remove("open"); panel.setAttribute("aria-hidden","true"); }
+  $("#adminBtn").addEventListener("click", openPanel);
+  $("#adminClose").addEventListener("click", closePanel);
+  backdrop.addEventListener("click", closePanel);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePanel(); });
+  $("#adminReset").addEventListener("click", function(){ location.reload(); });
+
+  /* ---------- form builders ---------- */
+  function section(title){
+    var d = document.createElement("div"); d.className = "adm-sec";
+    var h = document.createElement("h3"); h.textContent = title; d.appendChild(h);
+    form.appendChild(d); return d;
+  }
+  function field(parent, label, type, get, set, extra){
+    var wrap = document.createElement("div"); wrap.className = "adm-f";
+    var lab = document.createElement("label"); lab.textContent = label; wrap.appendChild(lab);
+    var input;
+    if (type === "textarea"){ input = document.createElement("textarea"); }
+    else if (type === "select"){
+      input = document.createElement("select");
+      (extra || []).forEach(function(v){
+        var o = document.createElement("option"); o.value = v[0]; o.textContent = v[1]; input.appendChild(o);
+      });
+    }
+    else { input = document.createElement("input"); input.type = type; }
+    try { input.value = get(); } catch(e){ input.value = ""; }
+    input.addEventListener("input", function(){ set(input.value); markDirty(); });
+    input.addEventListener("change", function(){ set(input.value); markDirty(); });
+    wrap.appendChild(input); parent.appendChild(wrap);
+    return input;
+  }
+  function itemBox(parent, title, onDelete){
+    var box = document.createElement("div"); box.className = "adm-item";
+    var head = document.createElement("div"); head.className = "adm-item-head";
+    var b = document.createElement("b"); b.textContent = title; head.appendChild(b);
+    if (onDelete){
+      var del = document.createElement("button"); del.type = "button"; del.className = "adm-del"; del.textContent = "删除";
+      del.addEventListener("click", function(){ onDelete(); markDirty(); buildForm(); });
+      head.appendChild(del);
+    }
+    box.appendChild(head); parent.appendChild(box); return box;
+  }
+  function addBtn(parent, label, fn){
+    var b = document.createElement("button"); b.type = "button"; b.className = "adm-add"; b.textContent = label;
+    b.addEventListener("click", function(){ fn(); markDirty(); buildForm(); });
+    parent.appendChild(b);
+  }
+  function recomputeDays(){
+    var el = $("#daysNum"); if (!el) return;
+    var sp = (el.getAttribute("data-start") || "2024-05-20").split("-");
+    var start = new Date(+sp[0], (+sp[1] || 1) - 1, +sp[2] || 1);
+    var now = new Date();
+    var days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 86400000) + 1;
+    el.textContent = days.toLocaleString("en-US");
+  }
+
+  /* ---------- the form itself ---------- */
+  function buildForm(){
+    form.innerHTML = "";
+
+    /* 全站 */
+    var s = section("全站 · 标题与品牌");
+    field(s, "浏览器标签标题", "text",
+      function(){ return document.title; },
+      function(v){ document.title = v; });
+    field(s, "页面描述（搜索引擎看到的那句）", "textarea",
+      function(){ var m = $('meta[name="description"]'); return m ? m.getAttribute("content") : ""; },
+      function(v){ var m = $('meta[name="description"]'); if (m) m.setAttribute("content", v); });
+    var brandName = $(".brand-name");
+    field(s, "左上角站名", "text",
+      function(){ return brandName.childNodes[0].textContent; },
+      function(v){ brandName.childNodes[0].textContent = v; });
+    field(s, "站名后的符号", "text",
+      function(){ return $("i", brandName).textContent; },
+      function(v){ $("i", brandName).textContent = v; });
+    field(s, "右上角小字（两行）", "textarea",
+      function(){ return brToLines($(".edition").innerHTML); },
+      function(v){ $(".edition").innerHTML = linesToBr(v); });
+    var row2 = document.createElement("div"); row2.className = "adm-row2"; s.appendChild(row2);
+    field(row2, "主题金色", "color",
+      function(){ return getComputedStyle(document.documentElement).getPropertyValue("--amber").trim(); },
+      function(v){ document.documentElement.style.setProperty("--amber", v); });
+    field(row2, "主题绿色", "color",
+      function(){ return getComputedStyle(document.documentElement).getPropertyValue("--mint").trim(); },
+      function(v){ document.documentElement.style.setProperty("--mint", v); });
+
+    /* 导航 */
+    s = section("顶部导航 · 名称");
+    $$("#mainNav a").forEach(function(a, i){
+      field(s, "导航 " + (i + 1), "text",
+        function(){ return lastTextNode(a).textContent.trim(); },
+        function(v){ lastTextNode(a).textContent = v; });
+    });
+
+    /* 首屏 */
+    s = section("首屏 · 名字与介绍");
+    var heroName = $(".hero-name");
+    field(s, "名字（中文）", "text",
+      function(){ return $("b", heroName).textContent; },
+      function(v){ $("b", heroName).textContent = v; });
+    field(s, "名字后一行（英文）", "text",
+      function(){ return heroName.childNodes[1].textContent.replace(/^\s*·\s*/, ""); },
+      function(v){ heroName.childNodes[1].textContent = " · " + v; });
+    field(s, "域名那一行", "text",
+      function(){ return lastTextNode(heroName).textContent.trim(); },
+      function(v){ lastTextNode(heroName).textContent = v; });
+    var avatar = $(".hero-avatar"), avatarImg = $("img", avatar);
+    field(s, "头像点击后打开的链接", "url",
+      function(){ return avatar.getAttribute("href"); },
+      function(v){ avatar.setAttribute("href", v); });
+    field(s, "头像图片地址（assets/ 相对路径或完整网址）", "text",
+      function(){ return avatarImg.getAttribute("src"); },
+      function(v){ avatarImg.setAttribute("src", v); });
+    field(s, "头像下方小字", "text",
+      function(){ return $(".ha-cap", avatar).textContent; },
+      function(v){ $(".ha-cap", avatar).textContent = v; });
+    field(s, "时区那一行", "text",
+      function(){ return lastTextNode($(".hero-clock")).textContent.trim(); },
+      function(v){ lastTextNode($(".hero-clock")).textContent = v; });
+    var rows = $$(".hero h1 .row");
+    field(s, "大标题第一行", "text",
+      function(){ return rows[0].textContent; },
+      function(v){ rows[0].textContent = v; });
+    field(s, "大标题第二行（绿色斜体）", "text",
+      function(){ return rows[1].textContent; },
+      function(v){ rows[1].textContent = v; });
+    field(s, "介绍段落（可用 <b>文字</b> 加粗）", "textarea",
+      function(){ return $(".hero-intro p").innerHTML; },
+      function(v){ $(".hero-intro p").innerHTML = v; });
+    field(s, "计数起始日期（和 Yukimi 的天数从这天算）", "date",
+      function(){ return $("#daysNum").getAttribute("data-start") || "2024-05-20"; },
+      function(v){ if (v){ $("#daysNum").setAttribute("data-start", v); recomputeDays(); } });
+    field(s, "计数下方小字", "text",
+      function(){ return $(".hero-days .lbl").textContent; },
+      function(v){ $(".hero-days .lbl").textContent = v; });
+
+    s = section("首屏底部 · 四个信息块");
+    $$(".hero-meta > div").forEach(function(d, i){
+      var box = itemBox(s, "信息块 " + (i + 1));
+      field(box, "小标题", "text",
+        function(){ return $(".k", d).textContent; },
+        function(v){ $(".k", d).textContent = v; });
+      field(box, "内容（每行一句）", "textarea",
+        function(){ return brToLines($(".v", d).innerHTML); },
+        function(v){ $(".v", d).innerHTML = linesToBr(v); });
+    });
+
+    /* 板块标题（通用） */
+    function secHead(secId, title){
+      var sec = document.getElementById(secId); if (!sec) return;
+      var head = $(".sec-head", sec); if (!head) return;
+      var s2 = section(title);
+      var eb = $(".eyebrow", head);
+      if (eb) field(s2, "上方小字", "text",
+        function(){ return eb.textContent; }, function(v){ eb.textContent = v; });
+      var h2 = $("h2", head);
+      if (h2) field(s2, "大标题（可用 <em>文字</em> 变绿斜体）", "textarea",
+        function(){ return h2.innerHTML; }, function(v){ h2.innerHTML = v; });
+      var sub = $(".sec-sub p", head);
+      if (sub) field(s2, "标题下说明", "text",
+        function(){ return sub.textContent; }, function(v){ sub.textContent = v; });
+      var all = $(".all-link", head);
+      if (all){
+        field(s2, "右上链接文字", "text",
+          function(){ return all.childNodes[0].textContent.trim(); },
+          function(v){ all.childNodes[0].textContent = v + " "; });
+        field(s2, "右上链接地址", "url",
+          function(){ return all.getAttribute("href"); },
+          function(v){ all.setAttribute("href", v); });
+      }
+    }
+    secHead("notes", "板块 01 · 近况标题区");
+    secHead("stations", "板块 02 · 站点标题区");
+    secHead("orbit", "板块 03 · 在做的事标题区");
+
+    /* 近况列表 */
+    s = section("近况 · 每条记录");
+    var notesWrap = $("#notes .shell");
+    $$(".note-row").forEach(function(rowEl, i){
+      var box = itemBox(s, "记录 " + (i + 1), function(){ rowEl.remove(); });
+      field(box, "点开的链接", "url",
+        function(){ return rowEl.getAttribute("href"); },
+        function(v){ rowEl.setAttribute("href", v); });
+      var r2 = document.createElement("div"); r2.className = "adm-row2"; box.appendChild(r2);
+      field(r2, "序号", "text",
+        function(){ return $("b", rowEl).textContent; },
+        function(v){ $("b", rowEl).textContent = v; });
+      field(r2, "日期", "text",
+        function(){ return $(".note-date span", rowEl).textContent; },
+        function(v){ $(".note-date span", rowEl).textContent = v; });
+      field(box, "标题", "textarea",
+        function(){ return $(".note-title", rowEl).textContent; },
+        function(v){ $(".note-title", rowEl).textContent = v; });
+      field(box, "分类小字", "text",
+        function(){ return $(".note-meta", rowEl).textContent; },
+        function(v){ $(".note-meta", rowEl).textContent = v; });
+      field(box, "摘要", "textarea",
+        function(){ return $(".note-excerpt", rowEl).textContent; },
+        function(v){ $(".note-excerpt", rowEl).textContent = v; });
+    });
+    addBtn(s, "＋ 新增一条记录", function(){
+      var a = document.createElement("a");
+      a.className = "note-row reveal in"; a.href = "https://lindongai.cn/"; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = '<div class="note-date"><b>05</b><span>01.01 / 2026</span></div>' +
+        '<div><div class="note-title">新记录标题</div><div class="note-meta">分类 · TAG</div></div>' +
+        '<div class="note-excerpt">在这里写摘要。</div><span class="arrow">↗</span>';
+      notesWrap.appendChild(a);
+    });
+
+    /* 站点卡片 */
+    s = section("站点 · 每张卡片");
+    var stationsWrap = $(".stations");
+    $$(".station").forEach(function(st, i){
+      var box = itemBox(s, "卡片 " + (i + 1) + " · " + $(".st-name", st).textContent, function(){ st.remove(); });
+      field(box, "点开的链接", "url",
+        function(){ return st.getAttribute("href"); },
+        function(v){ st.setAttribute("href", v); });
+      field(box, "宽度", "select",
+        function(){ return st.classList.contains("wide") ? "wide" : "narrow"; },
+        function(v){ st.classList.toggle("wide", v === "wide"); st.classList.toggle("narrow", v !== "wide"); },
+        [["wide", "宽卡（半行）"], ["narrow", "窄卡（三分之一行）"]]);
+      field(box, "上方编号小字", "text",
+        function(){ return $(".st-idx", st).textContent; },
+        function(v){ $(".st-idx", st).textContent = v; });
+      field(box, "站名", "text",
+        function(){ return $(".st-name", st).textContent; },
+        function(v){ $(".st-name", st).textContent = v; });
+      field(box, "英文副题", "text",
+        function(){ return $(".st-en", st).textContent; },
+        function(v){ $(".st-en", st).textContent = v; });
+      field(box, "介绍", "textarea",
+        function(){ return $(".st-desc", st).textContent; },
+        function(v){ $(".st-desc", st).textContent = v; });
+      var fspans = $$(".st-foot span", st);
+      var r3 = document.createElement("div"); r3.className = "adm-row2"; box.appendChild(r3);
+      field(r3, "底部左字", "text",
+        function(){ return fspans[0].textContent; },
+        function(v){ fspans[0].textContent = v; });
+      field(r3, "底部右字", "text",
+        function(){ return fspans[1].textContent; },
+        function(v){ fspans[1].textContent = v; });
+    });
+    addBtn(s, "＋ 新增一张站点卡片", function(){
+      var a = document.createElement("a");
+      a.className = "station narrow"; a.href = "https://lindongai.cn/"; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = '<div class="st-top"><span class="st-idx">06 / New</span><span class="st-arrow">↗</span></div>' +
+        '<div class="st-name">新站点</div><div class="st-en">A new station</div>' +
+        '<p class="st-desc">在这里写介绍。</p>' +
+        '<div class="st-foot"><span>EXAMPLE.CN</span><span>进入站点 →</span></div>';
+      stationsWrap.appendChild(a);
+    });
+
+    /* 在做的事 */
+    s = section("在做的事 · 两张卡");
+    $$(".orbit-card").forEach(function(card, i){
+      var box = itemBox(s, "卡片 " + (i + 1));
+      field(box, "上方编号小字", "text",
+        function(){ return $(".st-idx", card).textContent; },
+        function(v){ $(".st-idx", card).textContent = v; });
+      field(box, "标题（可带 HTML）", "textarea",
+        function(){ return $("h3", card).innerHTML; },
+        function(v){ $("h3", card).innerHTML = v; });
+      field(box, "正文", "textarea",
+        function(){ return $("p", card).textContent; },
+        function(v){ $("p", card).textContent = v; });
+      field(box, "底部标签（用 / 分隔）", "text",
+        function(){ return $$(".tags span", card).map(function(t){ return t.textContent; }).join(" / "); },
+        function(v){
+          $(".tags", card).innerHTML = v.split("/").map(function(t){ return "<span>" + escHtml(t.trim()) + "</span>"; }).join("");
+        });
+    });
+
+    /* 关于 */
+    s = section("关于 · 观测者");
+    var aboutSec = document.getElementById("about");
+    var aboutEb = $(".sec-head .eyebrow", aboutSec);
+    if (aboutEb) field(s, "上方小字", "text",
+      function(){ return aboutEb.textContent; }, function(v){ aboutEb.textContent = v; });
+    field(s, "大标题（可用 <br> 换行、<em> 变绿）", "textarea",
+      function(){ return $(".observer .display").innerHTML; },
+      function(v){ $(".observer .display").innerHTML = v; });
+    field(s, "左侧段落", "textarea",
+      function(){ return $(".observer .lead").textContent; },
+      function(v){ $(".observer .lead").textContent = v; });
+    field(s, "印章字（两行）", "textarea",
+      function(){ return brToLines($(".stamp").innerHTML); },
+      function(v){ $(".stamp").innerHTML = linesToBr(v); });
+    field(s, "印章旁小字标题", "text",
+      function(){ return $(".stamp-row .k").textContent; },
+      function(v){ $(".stamp-row .k").textContent = v; });
+    field(s, "印章旁小字", "text",
+      function(){ return lastTextNode($(".stamp-row .s-txt")).textContent.trim(); },
+      function(v){ lastTextNode($(".stamp-row .s-txt")).textContent = v; });
+    var obsList = $(".obs-list");
+    $$(".obs-row", obsList).forEach(function(r, i){
+      var box = itemBox(s, "一行 " + (i + 1), function(){ r.remove(); });
+      field(box, "左侧标题（可带 HTML）", "textarea",
+        function(){ return $(".t", r).innerHTML; },
+        function(v){ $(".t", r).innerHTML = v; });
+      field(box, "右侧小字", "text",
+        function(){ return $(".d", r).textContent; },
+        function(v){ $(".d", r).textContent = v; });
+    });
+    addBtn(s, "＋ 新增一行", function(){
+      var d = document.createElement("div"); d.className = "obs-row";
+      d.innerHTML = '<span class="t">New orbit</span><span class="d">备注</span>';
+      obsList.appendChild(d);
+    });
+
+    /* 跑马灯 */
+    s = section("中间滚动字");
+    var track = $("#marqueeTrack");
+    $$("span", track).slice(0, 5).forEach(function(sp, i){
+      field(s, "第 " + (i + 1) + " 句", "text",
+        function(){ return sp.textContent; },
+        function(v){
+          var spans = $$("span", track);
+          spans[i].textContent = v;
+          if (spans[i + 5]) spans[i + 5].textContent = v;
+        });
+    });
+
+    /* 页脚 */
+    s = section("页脚 · 联系区");
+    var cta = $(".foot-cta a");
+    field(s, "大标题（可用 <em> 变绿）", "textarea",
+      function(){ return cta.innerHTML; },
+      function(v){ cta.innerHTML = v; });
+    field(s, "大标题点开的链接", "url",
+      function(){ return cta.getAttribute("href"); },
+      function(v){ cta.setAttribute("href", v); });
+    field(s, "中间那句话", "text",
+      function(){ return $(".foot-mid p").textContent; },
+      function(v){ $(".foot-mid p").textContent = v; });
+    var footLinks = $(".foot-links");
+    $$("a", footLinks).forEach(function(a, i){
+      var box = itemBox(s, "链接 " + (i + 1), function(){ a.remove(); });
+      field(box, "文字", "text",
+        function(){ return a.textContent.replace(/\s*↗\s*$/, ""); },
+        function(v){ a.textContent = v + " ↗"; });
+      field(box, "地址", "url",
+        function(){ return a.getAttribute("href"); },
+        function(v){ a.setAttribute("href", v); });
+    });
+    addBtn(s, "＋ 新增页脚链接", function(){
+      var a = document.createElement("a");
+      a.href = "https://lindongai.cn/"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "新链接 ↗";
+      footLinks.appendChild(a);
+    });
+    $$(".foot-bar span").forEach(function(sp, i){
+      field(s, "最底行第 " + (i + 1) + " 段", "text",
+        function(){ return sp.textContent; },
+        function(v){ sp.textContent = v; });
+    });
+  }
+
+  /* ---------- export: bake edits into a fresh index.html ---------- */
+  $("#adminExport").addEventListener("click", function(){
+    var clone = document.documentElement.cloneNode(true);
+    clone.classList.remove("booting", "motion-off", "no-anim");
+    if (clone.style) clone.style.removeProperty("scroll-behavior");
+    var boot = $(".boot", clone); if (boot) boot.remove();
+    var panelC = $("#adminPanel", clone);
+    if (panelC){ panelC.classList.remove("open"); panelC.setAttribute("aria-hidden", "true"); }
+    var bd = $("#adminBackdrop", clone); if (bd) bd.classList.remove("open");
+    var formC = $("#adminForm", clone); if (formC) formC.innerHTML = "";
+    var statusC = $("#adminStatus", clone); if (statusC) statusC.textContent = "";
+    var navC = $("#mainNav", clone); if (navC) navC.classList.remove("open");
+    var menuC = $("#menuBtn", clone); if (menuC) menuC.setAttribute("aria-expanded", "false");
+    var trackC = $("#marqueeTrack", clone);
+    if (trackC){
+      var half = Math.floor(trackC.childNodes.length / 2), keep = "";
+      for (var i = 0; i < half; i++) keep += trackC.childNodes[i].outerHTML || trackC.childNodes[i].textContent;
+      trackC.innerHTML = keep;
+    }
+    var html = "<!doctype html>\n" + clone.outerHTML;
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    var pw = prompt('输入后台密码保存到域名（留空则只下载文件）'); if (pw) { fetch('/api/homepage-save', { method: 'POST', headers: { 'Content-Type': 'text/html;charset=utf-8', 'X-Admin-Password': pw }, body: html }).then(function(r){ return r.text().then(function(t){ status.textContent = r.ok ? '✓ 已保存到域名，刷新页面即可看到' : '保存失败：' + t; }); }).catch(function(e){ status.textContent = '保存失败：' + e; }); } var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    dirty = false;
+    status.textContent = "✓ 已导出 index.html — 替换站点上的同名文件即可生效";
+  });
+
+  buildForm();
 })();
 </script>
 <script>(function(){if(location.hash)return;var stop=false;['touchmove','wheel','keydown'].forEach(function(e){addEventListener(e,function(){stop=true},{passive:true})});var n=0;var iv=setInterval(function(){if(stop||++n>80){clearInterval(iv);return}try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}},300)})()</script></body>
