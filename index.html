@@ -1160,5 +1160,5 @@
   raf = requestAnimationFrame(function(n){ last = n; raf = requestAnimationFrame(tick); });
 })();
 </script>
-<script>(function(){if(location.hash)return;var stop=false;['touchstart','wheel','keydown','pointerdown'].forEach(function(e){addEventListener(e,function(){stop=true},{passive:true})});var n=0;var iv=setInterval(function(){if(stop||++n>40){clearInterval(iv);return}try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}},300)})()</script></body>
+<script>(function(){if(location.hash)return;var stop=false;['touchmove','wheel','keydown'].forEach(function(e){addEventListener(e,function(){stop=true},{passive:true})});var n=0;var iv=setInterval(function(){if(stop||++n>80){clearInterval(iv);return}try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}},300)})()</script></body>
 </html>
