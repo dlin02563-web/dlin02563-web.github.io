@@ -9,10 +9,26 @@
 <link rel="icon" href="data:," />
 <title>张起灵 · lindong</title>
 <script>
-  /* Always open at the top: turn off the browser's scroll restoration, which
-     otherwise re-opens the page wherever it was last left (e.g. the bottom). */
+  /* Always open at the top. Three things fight that, so handle all three:
+     1) the browser restores the last scroll spot — turn restoration off;
+     2) this page sets scroll-behavior:smooth, which turns a plain
+        scrollTo(0,0) into a slow animated scroll that the restore (or the
+        boot overlay unlocking) can override, leaving the page at the bottom
+        — force an instant jump with smooth scrolling briefly disabled;
+     3) a reopened phone tab can come back from the back/forward cache with
+        its old scroll spot and without re-running load handlers — pageshow
+        is the only event that fires then. */
   try{ if ("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
-  try{ if (!window.location.hash) window.scrollTo(0, 0); }catch(e){}
+  window.__forceTop = function(){
+    if (window.location.hash) return;
+    var el = document.documentElement, prev = el.style.scrollBehavior;
+    el.style.scrollBehavior = "auto";
+    try{ window.scrollTo({ top:0, left:0, behavior:"instant" }); }
+    catch(e){ try{ window.scrollTo(0, 0); }catch(_){} }
+    el.style.scrollBehavior = prev;
+  };
+  window.__forceTop();
+  window.addEventListener("pageshow", function(){ window.__forceTop(); });
   /* Opening sequence: plays on load unless the system asks for reduced motion. */
   (function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("booting");}catch(e){}})();
 </script>
@@ -625,8 +641,8 @@
 (function(){
   "use strict";
   /* Land on the top on every fresh open (anchor links keep their target). */
-  if (!window.location.hash) window.scrollTo(0, 0);
-  window.addEventListener("load", function(){ if (!window.location.hash) window.scrollTo(0, 0); });
+  if (window.__forceTop) window.__forceTop();
+  window.addEventListener("load", function(){ if (window.__forceTop) window.__forceTop(); });
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var motionOn = !reduced;
   if (reduced) document.documentElement.classList.add("motion-off","no-anim");
@@ -1109,8 +1125,11 @@
     window.removeEventListener("touchstart", skip);
     window.removeEventListener("resize", resize);
     root.classList.remove("booting");
-    /* Unlocking scroll must not let a restored position drop the page at the bottom. */
-    if (!window.location.hash) window.scrollTo(0, 0);
+    /* Unlocking scroll must not let a restored position drop the page at the
+       bottom: jump instantly now, and once more on the next frame in case the
+       browser applies its restored position as the unlock lands. */
+    if (window.__forceTop) window.__forceTop();
+    requestAnimationFrame(function(){ if (window.__forceTop) window.__forceTop(); });
     overlay.style.transition = "opacity .55s ease";
     overlay.style.pointerEvents = "none";
     requestAnimationFrame(function(){ overlay.style.opacity = "0"; });
